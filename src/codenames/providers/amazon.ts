@@ -16,7 +16,7 @@ export const AMAZON: ProviderEntry = {
     {
       id: 'amazon-nova-2-pro',
       provider: 'amazon',
-      name: 'Nova 2 Pro',
+      name: 'Nova Pro',
       tier: 'flagship',
       status: 'current',
       summary: 'The strongest of the second generation: reasoning across text, images, video and speech.',
@@ -34,10 +34,10 @@ export const AMAZON: ProviderEntry = {
     {
       id: 'amazon-nova-2-lite',
       provider: 'amazon',
-      name: 'Nova 2 Lite',
+      name: 'Nova Lite',
       tier: 'balanced',
       status: 'current',
-      summary: 'The everyday Nova 2: fast and cost-effective, and stronger than the old flagship.',
+      summary: 'The everyday Nova Lite: fast and cost-effective, and stronger than the old flagship.',
       official: 'Nova 2 Lite, a fast, cost-effective reasoning model for most everyday tasks',
       officialSource: 'Amazon, “Nova” page',
       rating: { good: 3, cheap: 4, fast: 4 },

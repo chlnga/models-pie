@@ -16,7 +16,7 @@ export const MICROSOFT: ProviderEntry = {
     {
       id: 'microsoft-mai-thinking',
       provider: 'microsoft',
-      name: 'MAI Thinking 1',
+      name: 'MAI Thinking',
       tier: 'flagship',
       status: 'current',
       summary:
