@@ -71,7 +71,7 @@ export const QWEN: ProviderEntry = {
       // the release); add it when the data regenerates.
       id: 'qwen-4',
       provider: 'qwen',
-      name: 'Qwen 4 (Open Weights)',
+      name: 'Qwen (Open Weights)',
       tier: 'fast-cheap',
       status: 'current',
       summary:
