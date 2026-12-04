@@ -1,13 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import WeightControls from "../components/WeightControls";
 import WeightPie from "../components/WeightPie";
 import PiePresets from "../components/PiePresets";
 import PresetIntro from "../components/PresetIntro";
 import ResultsTable from "../components/ResultsTable";
 import ScrollToTop from "../components/ScrollToTop";
-import { joinedModels, datasetMeta } from "../data";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
+import { joinedModels } from "../data";
 import { rank } from "../scoring";
-import { COMPOSITE_NOTE, SOURCING } from "../content";
+import { matchesModelQuery, queryTerms } from "../filter";
 import { PRESETS, resolveSeo } from "../presets";
 import type { Preset } from "../presets";
 import { useSeoMeta } from "../hooks/useSeoMeta";
@@ -33,6 +36,16 @@ export default function HomePage({ preset = PRESETS[0] }: HomePageProps) {
   const [qualityMetric, setQualityMetric] = useState<QualityMetric>("overall");
   const [speedMetric, setSpeedMetric] = useState<SpeedMetric>("blend");
   const [query, setQuery] = useState("");
+
+  // Deep links such as /?q=haiku (used by the codenames page) pre-fill the filter. Applied
+  // in an effect rather than as initial state: the prerendered HTML was built without a
+  // query, so an initial state read from the URL would make the first client render
+  // disagree with it and React would report a hydration mismatch.
+  const [searchParams] = useSearchParams();
+  const deepLinkQuery = searchParams.get("q");
+  useEffect(() => {
+    if (deepLinkQuery) setQuery(deepLinkQuery);
+  }, [deepLinkQuery]);
 
   // Sync <title> / meta / canonical / OG tags on client-side route changes.
   // At build time the prerender script bakes these into each route's HTML;
@@ -94,72 +107,14 @@ export default function HomePage({ preset = PRESETS[0] }: HomePageProps) {
   );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return result.ranked;
-    return result.ranked.filter(
-      (m) =>
-        m.name.toLowerCase().includes(q) ||
-        (m.creator?.toLowerCase().includes(q) ?? false),
-    );
+    const terms = queryTerms(query);
+    if (terms.length === 0) return result.ranked;
+    return result.ranked.filter((m) => matchesModelQuery(m, terms));
   }, [result, query]);
 
   return (
     <div className="app">
-      <header className="header">
-        <div className="header__inner">
-          <div className="header__brand">
-            <span className="header__logo" aria-hidden="true" />
-            <div>
-              {/* <p> not <h1>: each page’s real <h1> lives in <PresetIntro>
-                  below, keeping one descriptive top-level heading per route. */}
-              <p className="header__title">Models Pie</p>
-            </div>
-          </div>
-          <p className="header__data muted">
-            Data:{" "}
-            {datasetMeta.canonicalUrl ? (
-              <a
-                href={datasetMeta.canonicalUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                {datasetMeta.qualityProvider}
-              </a>
-            ) : (
-              datasetMeta.qualityProvider
-            )}
-            {" · "}
-            {datasetMeta.pricingProviderUrl ? (
-              <a
-                href={datasetMeta.pricingProviderUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                {datasetMeta.pricingProvider}
-              </a>
-            ) : (
-              datasetMeta.pricingProvider
-            )}
-            {datasetMeta.speedProviderUrl ? (
-              <>
-                {" · "}
-                <a
-                  href={datasetMeta.speedProviderUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
-                  {datasetMeta.speedProvider}
-                </a>
-              </>
-            ) : null}
-            <br />
-            {datasetMeta.generatedAt &&
-              `Generated ${datasetMeta.generatedAt.slice(0, 10)}`}
-              <br/>
-              <a href={"https://github.com/chlnga/models-pie"} target={"_blank"}>Github</a>
-          </p>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="container">
         <PresetIntro seo={preset.seo} />
@@ -189,63 +144,7 @@ export default function HomePage({ preset = PRESETS[0] }: HomePageProps) {
         />
       </main>
 
-      <footer className="footer">
-        <section className="sourcing" aria-label="How data is sourced">
-          <div className="footer__title muted">How data is sourced</div>
-          <ul className="sourcing__list">
-            {(Object.keys(SOURCING) as Array<keyof typeof SOURCING>).map((key) => {
-              const { label, body } = SOURCING[key];
-              return (
-                <li key={key}>
-                  <p className="muted">
-                    <strong>{label}.</strong> {body}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-        <p className="muted">
-          {COMPOSITE_NOTE} Data:{" "}
-          {datasetMeta.canonicalUrl ? (
-            <a
-              href={datasetMeta.canonicalUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {datasetMeta.qualityProvider}
-            </a>
-          ) : (
-            datasetMeta.qualityProvider
-          )}
-          {" · "}
-          {datasetMeta.pricingProviderUrl ? (
-            <a
-              href={datasetMeta.pricingProviderUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {datasetMeta.pricingProvider}
-            </a>
-          ) : (
-            datasetMeta.pricingProvider
-          )}
-          {datasetMeta.speedProviderUrl ? (
-            <>
-              {" · "}
-              <a
-                href={datasetMeta.speedProviderUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
-                {datasetMeta.speedProvider}
-              </a>
-            </>
-          ) : null}
-          {datasetMeta.generatedAt &&
-            ` · Generated ${datasetMeta.generatedAt.slice(0, 10)}`}
-        </p>
-      </footer>
+      <SiteFooter />
 
       <ScrollToTop />
     </div>

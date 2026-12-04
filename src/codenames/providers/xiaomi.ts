@@ -1,0 +1,67 @@
+import type { ProviderEntry } from '../types';
+
+/** MiMo naming, verified against Xiaomi's platform and the models.dev catalogue on
+ *  2026-11-25. */
+export const XIAOMI: ProviderEntry = {
+  provider: {
+    id: 'xiaomi',
+    name: 'Xiaomi',
+    brand: 'MiMo',
+    naming:
+      'A MiMo name reads as MiMo, the generation (V2.5, V2.6), then a tier word: Pro is the flagship and Flash the smaller workhorse. UltraSpeed is not a tier at all but a faster serving mode of Pro, and it costs about ten times as much.',
+    sourceUrl: 'https://platform.xiaomimimo.com/#/docs',
+    liveFilter: 'xiaomi',
+  },
+  codenames: [
+    {
+      id: 'xiaomi-pro',
+      provider: 'xiaomi',
+      name: 'Pro',
+      tier: 'flagship',
+      status: 'current',
+      summary: 'Xiaomi’s flagship: a multimodal mixture-of-experts model with open weights.',
+      official: 'MiMo Pro model for multimodal coding agents and long-context automation',
+      officialSource: 'models.dev catalogue entry',
+      rating: { good: 4, cheap: 5, fast: 4 },
+      bestFor: 'Multimodal coding agents and long-context automation.',
+      lineage: 'MiMo V2.6 arrived on 22 September 2026, after V2.5.',
+      apiIds: ['mimo-v2.6-pro'],
+      ranking: '/best-value/',
+      liveFilter: 'mimo v2.6-pro',
+      sourceUrl: 'https://models.dev/models/xiaomi/mimo-v2.6-pro',
+    },
+    {
+      id: 'xiaomi-flash',
+      provider: 'xiaomi',
+      name: 'Flash',
+      tier: 'fast-cheap',
+      status: 'current',
+      summary: 'The workhorse: about 309B parameters but only 15B active per token, which is why it is fast.',
+      official: 'MiMo Flash model for multimodal coding agents and long-context automation',
+      officialSource: 'models.dev catalogue entry',
+      rating: { good: 3, cheap: 5, fast: 5 },
+      bestFor: 'The same agent and automation work as Pro, at a tenth of the price.',
+      lineage: 'Flash is the smaller sibling of Pro in each MiMo generation.',
+      apiIds: ['mimo-v2.6-flash'],
+      ranking: '/fast-and-cheap/',
+      liveFilter: 'mimo v2.6-flash',
+      sourceUrl: 'https://models.dev/models/xiaomi/mimo-v2.6-flash',
+    },
+    {
+      id: 'xiaomi-ultraspeed',
+      provider: 'xiaomi',
+      name: 'UltraSpeed',
+      tier: 'premium',
+      status: 'current',
+      summary: 'A serving mode, not a different model: Pro delivered at high speed, at roughly ten times the price.',
+      official: 'MiMo pro model for strong multimodal reasoning and agent execution',
+      officialSource: 'models.dev catalogue entry',
+      rating: { good: 4, cheap: 2, fast: 5 },
+      bestFor: 'Latency-sensitive work that still needs Pro-level answers.',
+      apiIds: ['mimo-v2.6-pro-ultraspeed'],
+      ranking: '/fastest/',
+      sourceUrl: 'https://models.dev/models/xiaomi/mimo-v2.6-pro-ultraspeed',
+    },
+  ],
+  leaks: [],
+};

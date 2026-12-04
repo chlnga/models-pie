@@ -139,25 +139,20 @@ export interface ResolvedSeo extends PresetSeo {
   url: string;
 }
 
-/** Resolve a preset’s full SEO metadata including the absolute canonical URL.
+/** Resolve a page’s full SEO metadata including the absolute canonical URL.
+ *  Accepts any preset or standalone page — anything with a `path` and `seo`.
  *  Used by both the prerender script (build-time head injection) and the
  *  useSeoMeta hook (client-side head sync on route change).
  *
  *  `path` already carries a trailing slash for non-home routes (and is `/` for
  *  home), so the canonical `url` is simply `SITE_ORIGIN + path`. This keeps the
- *  canonical/og:url, the <Link> targets, and the URL Cloudflare actually serves
+ *  canonical/og:url, the <a> targets, and the URL Cloudflare actually serves
  *  (Workers Static Assets `auto-trailing-slash` serves `/best-value/`) all on
  *  the same slashed form. react-router matches both forms — compilePath strips
  *  the trailing slash and appends `\/*$` — so slashed routes/links match both
  *  `/best-value` and `/best-value/`. */
-export function resolveSeo(preset: Preset): ResolvedSeo {
-  return { ...preset.seo, path: preset.path, url: `${SITE_ORIGIN}${preset.path}` };
-}
-
-/** Path-based lookup for the prerender script, which iterates ROUTE_PATHS. */
-export function resolveSeoForPath(path: string): ResolvedSeo {
-  const preset = PRESETS.find((p) => p.path === path) ?? PRESETS[0];
-  return resolveSeo(preset);
+export function resolveSeo(page: { path: string; seo: PresetSeo }): ResolvedSeo {
+  return { ...page.seo, path: page.path, url: `${SITE_ORIGIN}${page.path}` };
 }
 
 /**

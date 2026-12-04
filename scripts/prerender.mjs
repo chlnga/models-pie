@@ -77,9 +77,10 @@ for (const path of ROUTE_PATHS) {
 }
 
 // --- sitemap.xml: every route, trailing-slash canonical URLs. Generated from
-// PRESETS so it can never drift from the route table — the static
-// public/sitemap.xml was removed because it only listed `/` and had already
-// fallen out of sync once.
+// ROUTE_PATHS (every preset, plus each page registered in
+// src/standalonePages.ts) so it can never drift from the route table — the
+// static public/sitemap.xml was removed because it only listed `/` and had
+// already fallen out of sync once.
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

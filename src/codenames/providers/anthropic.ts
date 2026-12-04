@@ -1,0 +1,205 @@
+import type { ProviderEntry } from '../types';
+
+/** Food-named early-access strings with nothing published beyond the string itself. Onigiri
+ *  has its own entry because more was reported about it. */
+const EARLY_ACCESS_NAMES: ReadonlyArray<{ codename: string; firstSeen: string }> = [
+  { codename: 'Orzata', firstSeen: '21 September 2026, in Cognition’s Devin CLI binary' },
+  { codename: 'Boba', firstSeen: '29 September 2026, in Cognition’s Devin CLI binary' },
+  { codename: 'Vanilla', firstSeen: '29 September 2026, in Cognition’s Devin CLI binary' },
+  { codename: 'Odango', firstSeen: '2 October 2026, in Cognition’s Devin CLI binary' },
+  { codename: 'Verrine', firstSeen: '10 October 2026, in Cognition’s Devin CLI binary' },
+];
+
+/** Claude tier words, verified against Anthropic's docs on 2026-11-23. */
+export const ANTHROPIC: ProviderEntry = {
+  provider: {
+    id: 'anthropic',
+    name: 'Anthropic',
+    brand: 'Claude',
+    naming:
+      'A Claude name reads as Claude, then the tier word, then the version. The tier (Haiku, then Sonnet, Opus, and Fable / Mythos above it) sets the capability and price band, and the number is the generation. Thinking depth is an effort setting rather than part of the name, and extra speed is a paid Fast mode.',
+    sourceUrl: 'https://platform.claude.com/docs/en/about-claude/models/overview',
+    liveFilter: 'anthropic',
+  },
+  codenames: [
+    {
+      id: 'anthropic-fable',
+      provider: 'anthropic',
+      name: 'Fable',
+      tier: 'flagship',
+      status: 'current',
+      summary:
+        'The most capable Claude, and the same model as Mythos without the access restriction.',
+      official: 'Anthropic’s most capable model open to all customers',
+      officialSource: 'Anthropic, “Choosing the right model”',
+      rating: { good: 5, cheap: 1, fast: 3 },
+      bestFor: 'Agent sessions that run for hours, and multistep deep research.',
+      lineage: 'A new tier above Opus: Fable 5 (June 2026), then 5.1 and 5.2.',
+      apiIds: ['claude-fable-5-2'],
+      ranking: '/highest-quality/',
+      liveFilter: 'fable',
+      sourceUrl: 'https://platform.claude.com/docs/en/about-claude/models/choosing-a-model',
+    },
+    {
+      id: 'anthropic-mythos',
+      provider: 'anthropic',
+      name: 'Mythos',
+      tier: 'flagship',
+      status: 'current',
+      access: 'Members of the Cyber or Life Sciences Verification Program.',
+      summary:
+        'The same model as Fable, offered only to organisations verified for cybersecurity or life-sciences work.',
+      official: 'Claude Fable 5.2 for verified organizations',
+      officialSource: 'Anthropic, “Claude Mythos 5.2 overview”',
+      rating: { good: 5, cheap: 1, fast: 3 },
+      bestFor: 'Cybersecurity engineering and life-sciences research by approved teams.',
+      lineage: 'Mythos Preview (April 2026), then Mythos 5, 5.1 and 5.2.',
+      apiIds: ['claude-mythos-5-2'],
+      ranking: '/highest-quality/',
+      liveFilter: 'mythos',
+      sourceUrl: 'https://platform.claude.com/docs/en/models/mythos-5-2/overview',
+    },
+    {
+      id: 'anthropic-opus',
+      provider: 'anthropic',
+      name: 'Opus',
+      tier: 'premium',
+      status: 'current',
+      summary:
+        'Anthropic’s recommended starting point for most workloads, and the top tier before Fable arrived.',
+      official: 'For long-running agentic coding and knowledge work',
+      officialSource: 'Anthropic, “Models overview”',
+      rating: { good: 4, cheap: 2, fast: 3 },
+      bestFor: 'Multihour autonomous coding agents, large-scale refactoring and complex systems engineering.',
+      lineage: 'The top tier until Fable 5 arrived in June 2026. Opus 4 and 4.1 are retired on the Claude API.',
+      apiIds: ['claude-opus-5-5'],
+      ranking: '/highest-quality/',
+      liveFilter: 'opus',
+      sourceUrl: 'https://platform.claude.com/docs/en/about-claude/models/overview',
+    },
+    {
+      id: 'anthropic-sonnet',
+      provider: 'anthropic',
+      name: 'Sonnet',
+      tier: 'balanced',
+      status: 'current',
+      summary: 'The mid-tier workhorse: close to Opus on many benchmarks, at half the price.',
+      official: 'The best combination of speed and intelligence',
+      officialSource: 'Anthropic, “Claude Sonnet 5.5 overview”',
+      rating: { good: 4, cheap: 3, fast: 4 },
+      bestFor: 'Everyday coding, agent and enterprise workloads.',
+      lineage:
+        'Replaced Sonnet 4.5, which is deprecated and scheduled to leave the Claude API on 30 November 2026.',
+      apiIds: ['claude-sonnet-5-5'],
+      ranking: '/',
+      liveFilter: 'sonnet',
+      sourceUrl: 'https://platform.claude.com/docs/en/models/sonnet-5-5/overview',
+    },
+    {
+      id: 'anthropic-haiku',
+      provider: 'anthropic',
+      name: 'Haiku',
+      tier: 'fast-cheap',
+      status: 'current',
+      summary: 'The small model for high-volume, simple tasks: the fastest and cheapest Claude.',
+      official: 'the cheapest, fastest, and most capable small model we’ve ever released',
+      officialSource: 'Anthropic, “Claude Haiku 5.5” announcement',
+      rating: { good: 3, cheap: 5, fast: 5 },
+      bestFor: 'Summaries, compactions, database queries and classification requests.',
+      lineage: 'Succeeds Haiku 4.5, which is still active.',
+      apiIds: ['claude-haiku-5-5'],
+      ranking: '/fast-and-cheap/',
+      liveFilter: 'haiku',
+      sourceUrl: 'https://www.anthropic.com/claude-haiku-5-5',
+    },
+  ],
+  leaks: [
+    {
+      id: 'anthropic-capybara',
+      provider: 'anthropic',
+      codename: 'Capybara',
+      became:
+        'Draft name for a new tier above Opus, possibly the model later shipped as Fable / Mythos.',
+      status: 'unknown',
+      confidence: 'widely-reported',
+      firstSeen: 'Fortune, 26 March 2026, in a leaked content-system draft',
+      note:
+        'Anthropic confirmed it was testing a “step change” model but never used the name. The link to Fable is inference.',
+      sourceUrls: [
+        'https://fortune.com/2026/03/26/anthropic-says-testing-mythos-powerful-new-ai-model-after-data-leak-reveals-its-existence-step-change-in-capabilities/',
+        'https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know',
+      ],
+    },
+    {
+      id: 'anthropic-fennec',
+      provider: 'anthropic',
+      codename: 'Fennec',
+      became: 'Claude Opus 4.6 according to the leaked Claude Code source. Some blogs say Sonnet 4.6.',
+      status: 'shipped',
+      confidence: 'widely-reported',
+      firstSeen: 'February 2026, in an unverified Vertex AI screenshot; 31 March 2026 source leak',
+      note: 'The Sonnet 4.6 claim rests on that screenshot. Anthropic has confirmed neither mapping.',
+      sourceUrls: [
+        'https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know',
+        'https://dataconomy.com/2026/02/04/anthropic-fennec-leak-signals-imminent-claude-sonnet-5-launch/',
+      ],
+    },
+    {
+      id: 'anthropic-tengu',
+      provider: 'anthropic',
+      codename: 'Tengu',
+      became: 'Claude Code, the coding-agent product. Not a model.',
+      status: 'shipped',
+      confidence: 'widely-reported',
+      firstSeen: 'A tengu_ prefix on Claude Code telemetry; 31 March 2026 source leak',
+      note: 'It names the harness, not a model.',
+      sourceUrls: [
+        'https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know',
+      ],
+    },
+    {
+      id: 'anthropic-numbat',
+      provider: 'anthropic',
+      codename: 'Numbat',
+      became: 'Unknown. An unreleased model that the leaked source says is still in testing.',
+      status: 'unreleased',
+      confidence: 'single-source',
+      firstSeen: 'Claude Code source leak, 31 March 2026',
+      note: 'No public model was named Numbat as of 23 November 2026.',
+      sourceUrls: [
+        'https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know',
+      ],
+    },
+    ...EARLY_ACCESS_NAMES.map(({ codename, firstSeen }) => ({
+      id: `anthropic-${codename}`,
+      provider: 'anthropic' as const,
+      codename,
+      became:
+        'Unknown. An early-access model string; the “-eap” suffix suggests an early-access program.',
+      status: 'unreleased' as const,
+      confidence: 'single-source' as const,
+      firstSeen,
+      note:
+        'Reported from X posts about strings in Cognition’s Devin CLI, relayed by TestingCatalog and AI Times. Anthropic has not mapped it to any model.',
+      sourceUrls: [
+        'https://www.testingcatalog.com/anthropic-several-models-coming-fable-5-5-reaches-partners/',
+        'https://www.aitimes.com/news/articleView.html?idxno=216390',
+      ],
+    })),
+    {
+      id: 'anthropic-onigiri',
+      provider: 'anthropic',
+      codename: 'Onigiri',
+      became: 'Unknown. The early-access string leakers expected to become the next Fable.',
+      status: 'unreleased',
+      confidence: 'single-source',
+      firstSeen: '10 October 2026, in Cognition’s Devin CLI binary',
+      note:
+        'claude-onigiri-eap also appeared in Artificial Analysis front-end code on 15 October. Fable 5.2 then shipped on 9 November with no codename mapping.',
+      sourceUrls: [
+        'https://www.testingcatalog.com/anthropic-several-models-coming-fable-5-5-reaches-partners/',
+        'https://www.aitimes.com/news/articleView.html?idxno=216390',
+      ],
+    },
+  ],
+};

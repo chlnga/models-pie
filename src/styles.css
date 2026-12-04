@@ -16,7 +16,9 @@
   --fast-soft: oklch(94% 0.05 255);
 
   /* Zero-chroma ink: links/focus/active carry no hue, so the good/cheap/fast
-     trio is the only colour in the UI. Don't restore a coloured accent. */
+     trio is the only colour in the UI. Don't restore a coloured accent.
+     One exception, added on request: link text on the codenames page, which
+     sets its own --link further down. */
   --accent: oklch(20% 0 0);
 
   --ring: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
@@ -24,6 +26,10 @@
   --radius-sm: 10px;
   --shadow: 0 1px 2px oklch(20% 0 0 / 0.05);
   --shadow-sm: 0 1px 1px oklch(20% 0 0 / 0.04);
+
+  /* The equivalents table's "more to the right" edge fade. Dark, not a
+     dissolve: a shadow at the cut reads more clearly than faded text. */
+  --edge-fade: rgb(0 0 0 / 0.28);
 
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -66,6 +72,20 @@ a:hover {
   font-size: 0.85rem;
 }
 
+/* Hidden from sight, still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .app {
   min-height: 100vh;
   display: flex;
@@ -92,6 +112,17 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 14px;
+  /* The brand is a link home. The title sets its own colour; suppress the anchor's hover
+     underline and give keyboard focus a ring. */
+  color: inherit;
+}
+.header__brand:hover {
+  text-decoration: none;
+}
+.header__brand:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--ring);
 }
 
 .header__logo {
@@ -111,14 +142,80 @@ a:hover {
   color: var(--text-strong);
 }
 
-.header__data {
+/* Links to the pages that are not weight presets: bold mono tabs in the brand's voice.
+   A permanent underline bar gives the nav structure; hover and the current page deepen
+   it. Loudness comes from weight and near-black ink — the accent stays zero-chroma. */
+.header__nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.header__link {
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in oklch, var(--text) 35%, transparent);
+  text-underline-offset: 0.22em;
+}
+.header__link:hover {
+  color: var(--text-strong);
+  text-decoration-color: var(--text-strong);
+  text-decoration-thickness: 3px;
+}
+.header__link[aria-current='page'] {
+  color: var(--text-strong);
+  text-decoration-color: var(--text-strong);
+  text-decoration-thickness: 3px;
+}
+.header__link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--ring);
+}
+
+/* Chips: small controls you press or click, such as the lab filters and the header link.
+   One look for every chip on the site. The preset chips on the ranking pages
+   (.pie-presets__btn) predate this class and repeat the same values. A pressed button, or
+   the link to the page you are on, is filled in. */
+.chip {
+  font-family: var(--font);
+  font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-align: right;
-  max-width: 360px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 4px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-block;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease,
+    transform 0.08s ease;
+}
+.chip:not([aria-pressed='true']):not([aria-current='page']):hover {
+  border-color: var(--accent);
+  color: var(--text-strong);
+}
+.chip[aria-pressed='true'],
+.chip[aria-current='page'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
 }
 
 .container {
@@ -595,8 +692,12 @@ a:hover {
 .table tbody tr {
   transition: background 0.12s ease;
 }
-.table tbody tr:hover {
-  background: var(--surface-2);
+/* Only for pointers that can actually hover: on touch, tapping or scrolling to
+   pan leaves a row highlighted as if it were selected. */
+@media (hover: hover) {
+  .table tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 .table tbody tr:last-child td {
   border-bottom: 0;
@@ -734,8 +835,11 @@ a:hover {
     flex-direction: column;
     align-items: flex-start;
   }
-  .header__data {
-    text-align: left;
+  .header__nav {
+    justify-content: flex-start;
+  }
+  .header__title {
+    font-size: 1.6rem;
   }
 
   .results__toolbar {
@@ -857,6 +961,404 @@ a:hover {
   }
 }
 
+/* --- Model codenames page ---------------------------------------------- */
+
+.codenames {
+  gap: 28px;
+}
+
+/* Links on this page. It is mostly prose, where an unmarked link is easy to miss, so link
+   text is underlined and gets its own colour. Controls that happen to be links but already
+   look clickable (the header chip, the brand) are left alone. Change --link to recolour
+   every link on the page. */
+.codenames-page {
+  --link: oklch(48% 0.16 255);
+}
+.codenames-page a:not(.chip):not(.header__link):not(.header__brand) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--link) 45%, transparent);
+  text-underline-offset: 0.16em;
+}
+.codenames-page a:not(.chip):not(.header__link):not(.header__brand):hover {
+  text-decoration-color: currentColor;
+}
+@media (prefers-color-scheme: dark) {
+  .codenames-page {
+    --link: oklch(78% 0.11 250);
+  }
+}
+
+.codenames__empty {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* Section headings. These are real <h2>s, so they keep a heading's weight and colour
+   instead of reading like the small caption style .panel__title gives preset panels. */
+.codenames h2 {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+/* A main section of the page: its heading, then what the heading introduces. The extra top
+   margin separates main sections from each other a little more than the labs are separated. */
+.codenames__section {
+  display: grid;
+  /* minmax(0, 1fr), not the default auto track: a wide table (the equivalents
+     grid on phones) must scroll inside its own .table-wrap instead of stretching
+     the section via the grid item's automatic minimum size. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* Breadcrumb at the top of a lab page. */
+.crumbs {
+  font-size: 0.85rem;
+}
+
+/* Equivalents and leaked-codename tables. */
+.equiv__table tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+/* Lab cell: brand mark + name. Fixed mark size keeps rows even; single-color
+   marks are near-black natively, so the dark scheme flips them. */
+.equiv__lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.equiv__logo {
+  flex: none;
+  border-radius: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  .equiv__logo--invert {
+    filter: invert(1);
+  }
+}
+.equiv__link {
+  display: inline-block;
+  margin-right: 10px;
+  font-weight: 600;
+}
+.equiv__table tbody tr:hover {
+  /* Rows are not interactive; highlighting them reads as "selected". */
+  background: none;
+}
+/* "More to the right" fade while the equivalents grid can scroll further: a
+   dark shadow over the cut-off column reads more clearly than dissolving the
+   text. The overlay paints on the panel — one inside the scroll wrap would
+   scroll away with the table — and is gated on .equiv__wrap's
+   data-overflow-right (see the component), so it vanishes at the scroll end
+   and never appears without JavaScript. right: 0 runs the shadow into the
+   card border (a stop at the content edge leaves a bare padding gap between
+   shadow and border); the right-side radii keep it inside the rounded corners. */
+.equiv__panel {
+  position: relative;
+}
+.equiv__panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  z-index: 4; /* above the sliding header cells (2) and the pinned corner (3) */
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--edge-fade));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.equiv__panel:has(.equiv__wrap[data-overflow-right])::after {
+  opacity: 1;
+}
+.leaks__table td {
+  font-size: 0.85rem;
+  vertical-align: top;
+}
+.leaks__belief {
+  display: grid;
+  gap: 2px;
+}
+.leaks__note {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.equiv__link:focus-visible,
+.lab__cta:focus-visible,
+.card__cta:focus-visible,
+.card__live:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: 6px;
+}
+
+/* One section per lab. Lab names sit one heading level below the main section headings, and
+   card names one level below them. */
+.lab {
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 16px;
+}
+.lab__title {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+.lab__naming {
+  max-width: 760px;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.lab__naming strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.lab__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.lab__cta {
+  justify-self: start;
+  display: inline-block;
+  font-weight: 600;
+}
+
+/* Codename cards. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card__title {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  scroll-margin-top: 16px;
+}
+.card__quote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-strong);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.card__quote p {
+  margin: 0;
+}
+.card__quote footer {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.card__summary {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.card__facts {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.card__facts > div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px;
+}
+.card__facts dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.card__facts dd {
+  margin: 0;
+}
+.card__ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.card__ids code {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  background: var(--surface-2);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+/* margin-top: auto keeps the links on one line across cards of different heights. */
+.card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.85rem;
+}
+.card__cta,
+.card__live {
+  font-weight: 600;
+}
+.card__source {
+  font-size: 0.85rem;
+}
+
+/* Ratings: three five-segment bars in the site's good / cheap / fast colours. The visible
+   n/5 values carry the information; the bars only make it quicker to scan. */
+.rating {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.rating__row {
+  display: grid;
+  grid-template-columns: 44px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+}
+.rating__label,
+.rating__value {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.rating__value {
+  text-align: right;
+}
+.rating__track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.rating__seg {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.rating__row--good .rating__seg.is-on { background: var(--good); }
+.rating__row--cheap .rating__seg.is-on { background: var(--cheap); }
+.rating__row--fast .rating__seg.is-on { background: var(--fast); }
+
+.codenames__notes {
+  max-width: 760px;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.codenames__notes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+@media (max-width: 720px) {
+  /* The equivalents table stays a grid on phones: the tiers side by side are the
+     whole point of it. Undo the generic .table card transform above and let it
+     scroll horizontally instead, with the lab column pinned so every row keeps
+     its identity while the tiers slide underneath. */
+  .equiv__wrap {
+    overflow-x: auto;
+    /* Kill the .table-wrap bleed: the clip edge must sit exactly where the
+       pinned lab column sticks, or scrolled cells peek out left of it. */
+    margin: 0;
+    padding: 0;
+  }
+  .equiv__table {
+    display: table;
+    min-width: 520px;
+    font-size: 0.8rem;
+  }
+  .equiv__table thead {
+    display: table-header-group;
+  }
+  .equiv__table tbody {
+    display: table-row-group;
+  }
+  .equiv__table tr {
+    display: table-row;
+    background: none;
+  }
+  .equiv__table thead th {
+    white-space: normal;
+    padding: 8px;
+  }
+  .equiv__table tbody th {
+    display: table-cell;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--border);
+  }
+  .equiv__table tbody td {
+    display: table-cell;
+    width: auto;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  /* The corner cell is already sticky from .table thead th; pin it sideways too
+     and above the sliding header cells (which sit at z-index: 2). */
+  .equiv__table thead th:first-child {
+    left: 0;
+    z-index: 3;
+    box-shadow: 1px 0 0 var(--border);
+  }
+  /* No card transform here, so no data-label captions on cells. */
+  .equiv__table tbody td::before {
+    content: none;
+  }
+  .equiv__table tbody tr:last-child th {
+    border-bottom: 0;
+  }
+  /* These cells hold sentences, so top-align their labels. */
+  .leaks__table tbody td {
+    align-items: flex-start;
+  }
+  .codenames h2 {
+    font-size: 1.1rem;
+  }
+  .lab__title {
+    font-size: 1.05rem;
+  }
+  /* Keep the step down from page title to section to lab to card at phone widths. */
+  .card__title {
+    font-size: 1rem;
+  }
+  .card {
+    padding: 14px;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: oklch(16% 0 0);
@@ -878,5 +1380,6 @@ a:hover {
     --accent: oklch(92% 0 0);
     --shadow: 0 1px 2px oklch(0 0 0 / 0.4);
     --shadow-sm: 0 1px 1px oklch(0 0 0 / 0.3);
+    --edge-fade: rgb(0 0 0 / 0.6);
   }
 }

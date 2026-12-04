@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import type { ResolvedSeo } from "../presets";
 
 /**
- * Keeps the document <head> in sync with the active preset’s SEO metadata.
+ * Keeps the document <head> in sync with the active page’s SEO metadata.
  *
  * At build time, scripts/prerender.mjs bakes the correct tags into each
  * route’s static HTML. This hook handles the case that script can’t: client-
- * side navigations between preset routes (clicking a preset chip), where no
- * full page load occurs to refresh <title> / meta / canonical / OG tags.
+ * side navigations between routes (clicking a preset chip or a header link),
+ * where no full page load occurs to refresh <title> / meta / canonical / OG
+ * tags.
  *
  * On the server, useEffect is a no-op, so this is safe to call during SSR.
  */

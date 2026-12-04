@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { PRESETS, MATCH_TOLERANCE } from '../presets';
 import type { Weights } from '../types';
 
@@ -15,10 +14,10 @@ function matchesPreset(w: Weights, p: Weights): boolean {
 }
 
 /**
- * Preset chips. Each is a router <Link> to its dedicated route, where HomePage
- * remounts with the preset's weights as initial state. The active chip is
- * derived from the *current* weights (not the current route), so dragging the
- * pie to a preset's distribution lights up that chip regardless of route.
+ * Preset chips. Each is a plain link to its dedicated route, where the page loads with
+ * the preset's weights as initial state. The active chip is derived from the *current*
+ * weights (not the current route), so dragging the pie to a preset's distribution lights
+ * up that chip regardless of route.
  */
 export default function PiePresets({ weights }: PiePresetsProps) {
   return (
@@ -26,14 +25,14 @@ export default function PiePresets({ weights }: PiePresetsProps) {
       {PRESETS.map((p) => {
         const active = matchesPreset(weights, p.weights);
         return (
-          <Link
+          <a
             key={p.path}
-            to={p.path}
+            href={p.path}
             className="pie-presets__btn"
             aria-pressed={active}
           >
             {p.label}
-          </Link>
+          </a>
         );
       })}
     </div>
