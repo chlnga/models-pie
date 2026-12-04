@@ -34,7 +34,7 @@ export const PROVIDER_LOGOS: Partial<Record<ProviderId, ProviderLogo>> = {
   minimax: { src: '/logos/minimax.svg' },
   xiaomi: { src: '/logos/xiaomi.svg' },
   inclusionai: { src: '/logos/inclusionai.jpg' },
-  microsoft: { src: '/logos/microsoft.png' },
+  microsoft: { src: '/logos/microsoft.svg' },
   amazon: { src: '/logos/amazon.png' },
   nvidia: { src: '/logos/nvidia.svg' },
 };
